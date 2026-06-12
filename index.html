@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知源 · 内容分享平台</title>
+<style>
+/* ============================================
+   知源 · 内容分享平台 — 样式表
+   ============================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:oklch(0.985 0.002 90);--card:oklch(1 0 0);--text:oklch(0.195 0.02 60);
+  --text-sec:oklch(0.50 0.02 60);--text-thr:oklch(0.65 0.015 60);
+  --amber:oklch(0.55 0.15 45);--amber-bg:oklch(0.55 0.15 45 / 12%);
+  --teal:oklch(0.50 0.10 150);--teal-bg:oklch(0.50 0.10 150 / 12%);
+  --red:oklch(0.55 0.20 25);--red-bg:oklch(0.55 0.20 25 / 10%);
+  --green:oklch(0.55 0.15 145);--green-bg:oklch(0.55 0.15 145 / 10%);
+  --border:oklch(0.91 0.01 80);--sidebar-bg:oklch(0.965 0.005 80);
+  --hover-bg:oklch(0.935 0.01 80);--muted-bg:oklch(0.94 0.005 80);
+  --code-bg:oklch(0.93 0.005 80);
+  --font:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --radius:0.625rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-2xl:1.25rem;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.12);--transition:200ms ease-out;--sidebar-w:240px;
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;display:flex;min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{cursor:pointer;font:inherit;border:none;background:none}ul{list-style:none}
+
+body.dark{
+  --bg:oklch(0.16 0.015 60);--card:oklch(0.22 0.015 60);--text:oklch(0.935 0.008 80);
+  --text-sec:oklch(0.65 0.02 60);--text-thr:oklch(0.50 0.015 60);
+  --amber:oklch(0.68 0.14 55);--amber-bg:oklch(0.68 0.14 55 / 14%);
+  --teal:oklch(0.62 0.10 160);--teal-bg:oklch(0.62 0.10 160 / 14%);
+  --red:oklch(0.65 0.18 25);--red-bg:oklch(0.65 0.18 25 / 12%);
+  --green:oklch(0.65 0.14 150);--green-bg:oklch(0.65 0.14 150 / 12%);
+  --border:oklch(0.32 0.012 60);--sidebar-bg:oklch(0.19 0.015 60);
+  --hover-bg:oklch(0.28 0.012 60);--muted-bg:oklch(0.26 0.012 60);
+  --code-bg:oklch(0.26 0.012 60);--shadow-sm:0 1px 3px rgba(0,0,0,.2);
+  --shadow-md:0 4px 12px rgba(0,0,0,.25);--shadow-lg:0 8px 24px rgba(0,0,0,.35);
+}
+
+.reading-progress{position:fixed;top:0;left:0;width:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--teal));z-index:9999;transition:width 100ms linear;border-radius:0 2px 2px 0}
+
+.mobile-header{display:none;position:fixed;top:0;left:0;right:0;height:52px;background:var(--bg);border-bottom:1px solid var(--border);z-index:200;align-items:center;justify-content:space-between;padding:0 12px}
+.mobile-menu-btn,.mobile-search-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);color:var(--text);transition:background var(--transition)}
+.mobile-menu-btn:active,.mobile-search-btn:active{background:var(--hover-bg)}
+.mobile-brand{display:flex;align-items:center;gap:8px}
+.brand-icon-sm{width:28px;height:28px;border-radius:6px;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center}
+.mobile-title{font-size:15px;font-weight:700}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:299;opacity:0;transition:opacity 250ms ease}
+.sidebar-overlay.visible{display:block;opacity:1}
+
+.sidebar{position:fixed;left:0;top:0;width:var(--sidebar-w);height:100vh;background:var(--sidebar-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:300;overflow-y:auto;transition:background .3s,border-color .3s}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.brand-icon{width:32px;height:32px;border-radius:var(--radius);background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-text h1{font-size:14px;font-weight:700;line-height:1.2}
+.brand-text p{font-size:10px;color:var(--text-sec);line-height:1.2}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-group+.nav-group{margin-top:20px}
+.nav-label{font-size:11px;font-weight:500;color:var(--text-sec);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:8px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius);font-size:13px;font-weight:500;color:var(--text);opacity:.7;transition:all var(--transition)}
+.nav-link:hover{opacity:1;background:var(--hover-bg)}
+.nav-link.active{opacity:1;background:var(--hover-bg);color:var(--amber)}
+.sidebar-footer{border-top:1px solid var(--border);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.theme-toggle{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--radius);font-size:12px;color:var(--text-sec);transition:all var(--transition);width:100%}
+.theme-toggle:hover{background:var(--hover-bg);color:var(--text)}
+body:not(.dark) .theme-toggle .icon-moon{display:none}
+body.dark .theme-toggle .icon-sun{display:none}
+.copyright{font-size:10px;color:var(--text-sec);opacity:.6}
+
+.main-wrapper{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin .3s}
+
+.top-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;background:oklch(0.985 0.002 90 / 85%);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);transition:background .3s,border-color .3s}
+body.dark .top-nav{background:oklch(0.16 0.015 60 / 85%)}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px}
+.breadcrumb-item{color:var(--text-sec)}
+.breadcrumb-item.current{color:var(--text);font-weight:500}
+.breadcrumb-sep{color:var(--text-sec);opacity:.5;font-size:12px}
+.breadcrumb a{color:var(--text-sec);transition:color var(--transition)}
+.breadcrumb a:hover{color:var(--text)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.search-box{position:relative;display:flex;align-items:center}
+.search-icon{position:absolute;left:10px;color:var(--text-sec);pointer-events:none}
+.search-box input{width:220px;height:32px;padding:0 12px 0 32px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--text);background:var(--card);outline:none;transition:all var(--transition)}
+.search-box input:focus{border-color:var(--amber);width:280px}
+.search-dropdown{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);max-height:380px;overflow-y:auto;z-index:100}
+.search-dropdown.visible{display:block}
+.search-result-item{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;transition:background var(--transition)}
+.search-result-item:hover{background:var(--hover-bg)}
+.search-result-item+.search-result-item{border-top:1px solid var(--border)}
+.search-result-icon{width:32px;height:32px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:600}
+.search-result-icon.article-icon{background:var(--teal-bg);color:var(--teal)}
+.search-result-icon.column-icon{background:var(--amber-bg);color:var(--amber)}
+.search-result-icon.resource-icon{background:var(--green-bg);color:var(--green)}
+.search-result-title{font-size:13px;font-weight:500}
+.search-result-desc{font-size:11px;color:var(--text-sec);margin-top:1px}
+.search-empty{padding:24px;text-align:center;font-size:13px;color:var(--text-sec)}
+.icon-btn{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);color:var(--text-sec);transition:all var(--transition)}
+.icon-btn:hover{background:var(--hover-bg);color:var(--text)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+
+.content{flex:1;padding:24px}
+.page-section{animation:fadeIn 200ms ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.section-gap{margin-bottom:40px}
+
+.hero{position:relative;overflow:hidden;border-radius:var(--radius-2xl);background:linear-gradient(135deg,var(--amber-bg),var(--teal-bg),var(--bg));padding:40px 48px}
+.hero-badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:500;border:1px solid oklch(0.55 0.15 45 / 20%);margin-bottom:16px}
+.hero h2{font-size:28px;font-weight:700;line-height:1.3;margin-bottom:12px}
+.hero p{font-size:15px;color:var(--text-sec);line-height:1.7;max-width:520px;margin-bottom:24px}
+.hero-actions{display:flex;gap:12px}
+.hero-deco1{position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:var(--amber);opacity:.05;filter:blur(60px)}
+.hero-deco2{position:absolute;right:80px;bottom:-30px;width:130px;height:130px;border-radius:50%;background:var(--teal);opacity:.05;filter:blur(40px)}
+.hero-stats{display:flex;gap:32px;margin-top:28px;padding-top:20px;border-top:1px solid oklch(0.55 0.15 45 / 15%)}
+.hero-stat-num{font-size:22px;font-weight:700;color:var(--amber)}
+.hero-stat-label{font-size:12px;color:var(--text-sec);margin-top:2px}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;transition:all var(--transition)}
+.btn-primary{background:var(--amber);color:#fff}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-outline{border:1px solid oklch(0.55 0.15 45 / 30%);color:var(--amber)}
+.btn-outline:hover{background:var(--amber-bg)}
+.btn-ghost{color:var(--text-sec)}
+.btn-ghost:hover{color:var(--text);background:var(--hover-bg)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid oklch(0.55 0.20 25 / 20%)}
+.btn-danger:hover{background:var(--red);color:#fff}
+
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.section-title{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
+.section-title svg{flex-shrink:0}
+.section-desc{font-size:13px;color:var(--text-sec);margin-top:2px}
+.section-more{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--amber);transition:opacity var(--transition)}
+.section-more:hover{opacity:.8}
+
+.card-grid{display:grid;gap:20px}
+.card-grid-3{grid-template-columns:repeat(3,1fr)}
+.card-grid-2{grid-template-columns:repeat(2,1fr)}
+.card-grid-4{grid-template-columns:repeat(4,1fr)}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:all var(--transition)}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.card-cover{position:relative;overflow:hidden}
+.card-cover img{width:100%;height:100%;object-fit:cover;transition:transform 300ms ease-out}
+.card:hover .card-cover img{transform:scale(1.05)}
+.card-cover-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),transparent)}
+.card-body{padding:16px 20px}
+.card-title{font-size:15px;font-weight:600;line-height:1.4;margin-bottom:6px;transition:color var(--transition)}
+.card-title:hover{color:var(--amber)}
+.card-excerpt{font-size:13px;color:var(--text-sec);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer-row{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 16px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:1px solid oklch(0.55 0.15 45 / 20%)}
+.badge-teal{background:var(--teal-bg);color:var(--teal);border:1px solid oklch(0.50 0.10 150 / 20%)}
+.badge-ghost{background:var(--muted-bg);color:var(--text-sec);border:1px solid var(--border)}
+.badge-white{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(4px)}
+.badge-outline{background:transparent;border:1px solid var(--border);color:var(--text-sec)}
+.badge-outline-white{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.9)}
+
+.card-h{display:flex}
+.card-h .card-cover{width:160px;flex-shrink:0}
+.card-h .card-body{display:flex;flex-direction:column;justify-content:center}
+
+.column-banner{position:relative;border-radius:var(--radius-xl);overflow:hidden;height:200px}
+.column-banner img{width:100%;height:100%;object-fit:cover}
+.column-banner-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,.2),transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
+.column-banner h2{font-size:22px;font-weight:700;color:#fff;margin-bottom:8px}
+.column-banner p{font-size:14px;color:rgba(255,255,255,.8);line-height:1.6;max-width:520px;margin-bottom:12px}
+
+.article-header{margin-bottom:24px}
+.article-header h1{font-size:26px;font-weight:700;line-height:1.35;margin-bottom:12px}
+.article-meta{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--text-sec);flex-wrap:wrap}
+.article-meta-item{display:flex;align-items:center;gap:4px}
+.article-cover{border-radius:var(--radius-xl);overflow:hidden;height:280px;margin-bottom:28px}
+.article-cover img{width:100%;height:100%;object-fit:cover}
+
+.article-actions{display:flex;align-items:center;gap:10px;margin:20px 0;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--text-sec);background:var(--card);transition:all var(--transition)}
+.action-btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+.action-btn.active{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+.action-btn.active svg{fill:var(--amber)}
+
+.article-content{max-width:720px;font-size:15px;line-height:1.8}
+.article-content h2{font-size:20px;font-weight:700;margin:32px 0 12px}
+.article-content h3{font-size:17px;font-weight:700;margin:24px 0 10px}
+.article-content p{margin-bottom:14px}
+.article-content ul,.article-content ol{margin:0 0 14px 20px}
+.article-content li{margin-bottom:6px}
+.article-content code{background:var(--code-bg);padding:2px 6px;border-radius:4px;font-size:13px}
+.article-content pre{background:oklch(0.17 0.02 60);color:oklch(0.88 0.01 80);padding:16px 20px;border-radius:var(--radius);overflow-x:auto;margin:16px 0;font-size:13px;line-height:1.6}
+body.dark .article-content pre{background:oklch(0.13 0.01 60)}
+.article-divider{border:none;border-top:1px solid var(--border);margin:28px 0}
+
+.toc-card{position:sticky;top:72px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;max-height:calc(100vh - 90px);overflow-y:auto;transition:background .3s,border-color .3s}
+.toc-card h4{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)}
+.toc-link{display:block;padding:4px 0 4px 12px;font-size:12px;color:var(--text-sec);border-left:2px solid var(--border);transition:all var(--transition)}
+.toc-link:hover,.toc-link.active{color:var(--amber);border-left-color:var(--amber)}
+
+.related-section{margin-top:40px}
+.related-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+
+.article-item{display:flex;gap:16px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-lg);transition:all var(--transition);cursor:pointer}
+.article-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:oklch(0.55 0.15 45 / 25%)}
+.article-item-cover{width:120px;height:90px;border-radius:var(--radius);overflow:hidden;flex-shrink:0;position:relative}
+.article-item-cover img{width:100%;height:100%;object-fit:cover}
+.article-item-index{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.article-item-body{flex:1}
+.article-item-title{font-size:15px;font-weight:600;margin-bottom:4px;transition:color var(--transition)}
+.article-item:hover .article-item-title{color:var(--amber)}
+.article-item-excerpt{font-size:13px;color:var(--text-sec);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+.article-item-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-sec)}
+.tag-row{display:flex;gap:6px;margin-top:8px}
+
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.filter-label{font-size:13px;color:var(--text-sec);display:flex;align-items:center;gap:6px}
+.filter-tags{display:flex;flex-wrap:wrap;gap:8px}
+.filter-tag{padding:5px 14px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--text-sec);cursor:pointer;transition:all var(--transition)}
+.filter-tag:hover{border-color:oklch(0.55 0.15 45 / 40%);color:var(--amber)}
+.filter-tag.active{background:var(--amber);border-color:var(--amber);color:#fff}
+
+.resource-card .card-cover{height:140px;position:relative}
+.resource-file-badge{position:absolute;top:8px;right:8px}
+.resource-stat{font-size:11px;color:var(--text-sec)}
+.resource-dl{font-size:11px;color:var(--amber)}
+
+.empty-hint{text-align:center;padding:48px 20px;color:var(--text-sec);font-size:14px}
+.dashed-box{border:1px dashed var(--border);border-radius:var(--radius-xl);background:var(--muted-bg);padding:32px;text-align:center;font-size:14px;color:var(--text-sec)}
+
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-sec);padding:4px 8px;border-radius:var(--radius);transition:all var(--transition)}
+.back-btn:hover{background:var(--hover-bg);color:var(--text)}
+
+.page-footer{border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:12px;color:var(--text-sec);transition:border-color .3s}
+
+.back-to-top{position:fixed;bottom:28px;right:28px;width:42px;height:42px;border-radius:50%;background:var(--card);color:var(--amber);border:1px solid var(--border);box-shadow:var(--shadow-md);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;transform:translateY(10px);transition:all 300ms ease;pointer-events:none}
+.back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.back-to-top:hover{background:var(--amber);color:#fff;border-color:var(--amber)}
+
+.toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9998;display:flex;flex-direction:column-reverse;gap:8px;align-items:center}
+.toast{padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:500;color:#fff;box-shadow:var(--shadow-lg);animation:toastIn 250ms ease-out;white-space:nowrap}
+.toast-success{background:var(--green)}
+.toast-info{background:var(--teal)}
+.toast-warning{background:var(--amber)}
+.toast-error{background:var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.fav-empty{text-align:center;padding:64px 20px}
+.fav-empty svg{opacity:.3;margin-bottom:12px}
+.fav-empty h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.fav-empty p{font-size:13px;color:var(--text-sec)}
+
+.mobile-search-panel{display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column}
+.mobile-search-panel.visible{display:flex}
+.mobile-search-header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.mobile-search-header svg{color:var(--text-sec);flex-shrink:0}
+.mobile-search-header input{flex:1;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;color:var(--text);background:var(--card);outline:none}
+.mobile-search-close{font-size:14px;color:var(--amber);font-weight:500;padding:6px 4px}
+.mobile-search-results{flex:1;overflow-y:auto;padding:8px 0}
+
+@media(max-width:1024px){
+  .card-grid-3{grid-template-columns:repeat(2,1fr)}
+  .card-grid-4{grid-template-columns:repeat(2,1fr)}
+  .article-detail-layout{flex-direction:column}
+  .toc-card{position:static;max-height:none}
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);transition:transform 300ms ease-in-out}
+  .sidebar.open{transform:translateX(0)}
+  .main-wrapper{margin-left:0;padding-top:52px}
+  .mobile-header{display:flex}
+  .top-nav{display:none}
+  .card-grid-3,.card-grid-2,.card-grid-4{grid-template-columns:1fr}
+  .hero{padding:28px 24px}
+  .hero h2{font-size:22px}
+  .hero-stats{gap:20px;flex-wrap:wrap}
+  .card-h{flex-direction:column}
+  .card-h .card-cover{width:100%;height:160px}
+  .article-cover{height:200px}
+  .related-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<!-- 阅读进度条 -->
+<div class="reading-progress" id="readingProgress"></div>
+
+<!-- 移动端顶部栏 -->
+<header class="mobile-header" id="mobileHeader">
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="mobile-brand">
+    <div class="brand-icon-sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+    <span class="mobile-title">知源</span>
+  </div>
+  <button class="mobile-search-btn" id="mobileSearchBtn" aria-label="搜索">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  </button>
+</header>
+
+<!-- 移动端遮罩 -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar">
+  <header class="sidebar-brand">
+    <div class="brand-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+    <div class="brand-text"><h1>知源</h1><p>内容分享平台</p></div>
+  </header>
+  <nav class="sidebar-nav">
+    <div class="nav-group">
+      <p class="nav-label">导航</p>
+      <ul>
+        <li><a href="#home" class="nav-link active" data-page="home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>首页</span></a></li>
+        <li><a href="#columns" class="nav-link" data-page="columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>专栏文章</span></a></li>
+        <li><a href="#resources" class="nav-link" data-page="resources"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>资源下载</span></a></li>
+        <li><a href="#favorites" class="nav-link" data-page="favorites"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>我的收藏</span></a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-label">热门专栏</p>
+      <ul>
+        <li><a href="#columns" class="nav-link" data-page="columns" data-column="frontend-mastery"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>前端进阶之路</span></a></li>
+        <li><a href="#columns" class="nav-link" data-page="columns" data-column="design-thinking"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg><span>设计思维与实践</span></a></li>
+        <li><a href="#columns" class="nav-link" data-page="columns" data-column="ai-exploration"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg><span>AI 技术探索</span></a></li>
+        <li><a href="#columns" class="nav-link" data-page="columns" data-column="product-growth"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>产品增长手记</span></a></li>
+      </ul>
+    </div>
+  </nav>
+  <footer class="sidebar-footer">
+    <button class="theme-toggle" id="themeToggle" title="切换主题">
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span class="theme-label">深色模式</span>
+    </button>
+    <p class="copyright">&copy; 2025 知源 · 内容分享平台</p>
+  </footer>
+</aside>
+
+<!-- 主内容区 -->
+<div class="main-wrapper">
+  <header class="top-nav">
+    <nav class="breadcrumb" id="breadcrumb"><span class="breadcrumb-item current">首页</span></nav>
+    <div class="top-actions">
+      <div class="search-box" id="searchBox">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="搜索文章、专栏、资源..." autocomplete="off">
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+      <button class="icon-btn" id="favBtn" title="我的收藏" data-page="favorites"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+      <div class="avatar">知</div>
+    </div>
+  </header>
+  <main class="content" id="contentArea"></main>
+  <footer class="page-footer"><p>知源 · 内容分享平台 &mdash; 发现、学习、分享</p></footer>
+</div>
+
+<!-- 回到顶部 -->
+<button class="back-to-top" id="backToTop" aria-label="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- 移动端搜索 -->
+<div class="mobile-search-panel" id="mobileSearchPanel">
+  <div class="mobile-search-header">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="mobileSearchInput" placeholder="搜索文章、专栏、资源..." autocomplete="off">
+    <button class="mobile-search-close" id="mobileSearchClose">取消</button>
+  </div>
+  <div class="mobile-search-results" id="mobileSearchResults"></div>
+</div>
+
+<script>
+/* ===== 数据层 ===== */
+var Data={columns:[{id:"frontend-mastery",name:"前端进阶之路",description:"从 CSS 到 React Server Components，深入现代前端技术栈的每个角落，帮助你构建完整的前端知识体系。",cover:"https://picsum.photos/seed/fem/800/400",tags:["前端","React","CSS"],articleCount:5,updatedAt:"2025-06-05"},{id:"design-thinking",name:"设计思维与实践",description:"探索设计原则、用户体验和视觉叙事，将设计思维融入产品创造的每个环节。",cover:"https://picsum.photos/seed/dt/800/400",tags:["设计","UX","视觉"],articleCount:4,updatedAt:"2025-06-01"},{id:"ai-exploration",name:"AI 技术探索",description:"从 Transformer 到 RAG，从微调到 Agent，深度剖析 AI 技术的原理与应用实践。",cover:"https://picsum.photos/seed/aie/800/400",tags:["AI","LLM","机器学习"],articleCount:3,updatedAt:"2025-05-28"},{id:"product-growth",name:"产品增长手记",description:"用户增长、数据驱动决策、产品策略，来自一线产品经理的实战经验与思考。",cover:"https://picsum.photos/seed/pg/800/400",tags:["产品","增长","数据"],articleCount:4,updatedAt:"2025-05-25"},{id:"creative-coding",name:"创意编程实验室",description:"用代码创作艺术，从 Three.js 到 Shader，探索技术与美学的交汇点。",cover:"https://picsum.photos/seed/cc/800/400",tags:["创意编程","Three.js","WebGL"],articleCount:3,updatedAt:"2025-05-20"},{id:"devops-journey",name:"DevOps 旅程",description:"CI/CD、容器编排、可观测性，构建现代化交付流水线的完整指南。",cover:"https://picsum.photos/seed/dj/800/400",tags:["DevOps","Docker","K8s"],articleCount:3,updatedAt:"2025-05-18"}],articles:[{id:"react-server-components",columnId:"frontend-mastery",title:"React Server Components 实战指南",excerpt:"深入理解 RSC 的工作原理，掌握在 Next.js App Router 中正确使用 Server Components 的模式与最佳实践。",cover:"https://picsum.photos/seed/rsc/600/300",author:"林子墨",authorAvatar:"https://picsum.photos/seed/av1/40/40",date:"2025-06-05",readTime:"12 分钟",tags:["React","RSC","Next.js"],content:'<h2>为什么需要 Server Components</h2><p>React Server Components（RSC）是 React 架构的一次范式转移。传统 React 应用中，所有组件都在客户端渲染，这意味着即使是纯展示型组件，其 JavaScript 代码也需要被下载到浏览器执行。</p><p>RSC 允许组件在服务端执行，只将渲染结果发送到客户端。这带来了几个关键优势：</p><ul><li><strong>零客户端 JavaScript</strong>：服务端组件的代码不会被包含在客户端 bundle 中</li><li><strong>直接访问后端资源</strong>：无需 API 层，直接读取数据库或文件系统</li><li><strong>自动代码分割</strong>：客户端组件自动成为代码分割边界</li></ul><h2>核心概念</h2><h3>Server Components vs Client Components</h3><p>Server Components 默认就是服务端的——你不需要添加任何特殊标记。只有在需要交互性（state、effects、event handlers）时，才需要使用 <code>\'use client\'</code> 标记为客户端组件。</p><h2>数据获取模式</h2><p>在 RSC 中，推荐使用 <code>async/await</code> 直接在组件中获取数据，而非使用 <code>useEffect</code> 或数据获取库。</p><h2>性能优化策略</h2><p>合理划分 Server 与 Client 组件的边界是性能优化的关键。将静态内容保持在 Server Component 中，只在真正需要交互的地方引入 Client Component。</p>'},{id:"css-modern-layout",columnId:"frontend-mastery",title:"现代 CSS 布局完全指南",excerpt:"从 Flexbox 到 Grid，再到容器查询，全面掌握 CSS 布局的演进脉络与实战技巧。",cover:"https://picsum.photos/seed/cssl/600/300",author:"林子墨",authorAvatar:"https://picsum.photos/seed/av1/40/40",date:"2025-05-28",readTime:"15 分钟",tags:["CSS","布局","Grid"],content:'<h2>Flexbox 还是 Grid</h2><p>很多开发者在选择布局方案时犹豫不决。简单原则：一维排列用 Flexbox，二维网格用 Grid。但实际上两者可以完美配合。</p><h2>容器查询</h2><p>容器查询（Container Queries）是 CSS 近年来最重要的特性之一。它允许组件根据自身容器的尺寸而非视口尺寸来调整样式。</p><h2>Subgrid</h2><p>Subgrid 让子元素可以继承父级 Grid 的轨道定义，解决了嵌套网格对齐的难题。</p><h2>实战建议</h2><p>优先使用 CSS 原生布局能力，减少对 JavaScript 布局库的依赖。现代 CSS 已经足够强大。</p>'},{id:"state-management-2025",columnId:"frontend-mastery",title:"2025 年前端状态管理选型",excerpt:"Redux、Zustand、Jotai、Valtio…面对如此多的状态管理方案，如何做出正确的技术选型？",cover:"https://picsum.photos/seed/sm/600/300",author:"陈思远",authorAvatar:"https://picsum.photos/seed/av2/40/40",date:"2025-05-20",readTime:"10 分钟",tags:["状态管理","React","架构"],content:'<h2>状态管理的层次</h2><p>选型前先理解状态的层次：UI 状态、服务端缓存状态、URL 状态、全局应用状态。不同层次适合不同方案。</p><h2>方案对比</h2><h3>Zustand</h3><p>轻量、灵活、无 boilerplate。适合中小型项目的全局状态管理。</p><h3>Jotai</h3><p>原子化状态管理，自下而上的架构。适合组件粒度的状态共享。</p><h3>TanStack Query</h3><p>处理服务端状态最为专业。自动缓存、重新验证、乐观更新。</p><h2>选型建议</h2><p>不要过度设计。80% 的项目只需要 Zustand + TanStack Query。</p>'},{id:"typescript-patterns",columnId:"frontend-mastery",title:"TypeScript 高级类型模式",excerpt:"掌握条件类型、映射类型、模板字面量类型等高级特性，写出更安全、更具表达力的代码。",cover:"https://picsum.photos/seed/tsp/600/300",author:"陈思远",authorAvatar:"https://picsum.photos/seed/av2/40/40",date:"2025-05-12",readTime:"14 分钟",tags:["TypeScript","类型系统","设计模式"],content:'<h2>条件类型</h2><p>条件类型让你可以根据类型关系做逻辑判断，是 TypeScript 类型编程的核心能力。</p><h2>模板字面量类型</h2><p>结合字符串字面量和联合类型，可以在类型层面实现字符串的构造和解析。</p><h2>品牌类型</h2><p>通过品牌类型（Branded Types）可以在类型系统层面区分相同结构但不同语义的值，防止误用。</p>'},{id:"web-performance",columnId:"frontend-mastery",title:"Web 性能优化实战手册",excerpt:"从 Core Web Vitals 到渲染优化，系统化地提升 Web 应用的性能表现与用户体验。",cover:"https://picsum.photos/seed/wp/600/300",author:"林子墨",authorAvatar:"https://picsum.photos/seed/av1/40/40",date:"2025-05-05",readTime:"16 分钟",tags:["性能","优化","Core Web Vitals"],content:'<h2>LCP 优化</h2><p>Largest Contentful Paint 是用户感知页面加载速度的核心指标。</p><h2>INP 优化</h2><p>Interaction to Next Paint 替代 FID 成为新的响应性指标。核心策略是拆分长任务。</p><h2>CLS 优化</h2><p>Cumulative Layout Shift 衡量视觉稳定性。为图片和视频预留空间、避免动态插入内容。</p>'},{id:"design-system-guide",columnId:"design-thinking",title:"设计系统构建指南",excerpt:"从 Design Tokens 到组件库，建立可扩展、一致性强的设计系统方法论。",cover:"https://picsum.photos/seed/dsg/600/300",author:"苏晓棠",authorAvatar:"https://picsum.photos/seed/av3/40/40",date:"2025-06-01",readTime:"11 分钟",tags:["设计系统","组件","Token"],content:'<h2>Design Tokens</h2><p>Design Tokens 是设计系统的原子单位——颜色、字体、间距、圆角等。</p><h2>组件分层</h2><p>原子组件 → 分子组件 → 有机体组件 → 页面模板。每层只依赖下层。</p><h2>文档先行</h2><p>没有文档的组件库不如没有组件库。每个组件都应有使用示例和 API 文档。</p>'},{id:"color-theory-web",columnId:"design-thinking",title:"Web 配色理论与实战",excerpt:"理解色彩心理学、无障碍对比度，以及如何在项目中建立和谐且实用的配色体系。",cover:"https://picsum.photos/seed/ct/600/300",author:"苏晓棠",authorAvatar:"https://picsum.photos/seed/av3/40/40",date:"2025-05-22",readTime:"9 分钟",tags:["配色","视觉设计","无障碍"],content:'<h2>色彩心理学</h2><p>不同的颜色唤起不同的情绪。选择主色时先想清楚产品要传递什么情感。</p><h2>对比度与无障碍</h2><p>WCAG 要求正文对比度至少 4.5:1，大文字至少 3:1。</p><h2>OKLCH 色彩空间</h2><p>OKLCH 是比 HSL 更感知均匀的色彩空间。</p>'},{id:"micro-interaction",columnId:"design-thinking",title:"微交互设计的艺术",excerpt:"按钮点击反馈、加载状态、切换动效…细节之处见真章，用微交互提升用户体验。",cover:"https://picsum.photos/seed/mi/600/300",author:"苏晓棠",authorAvatar:"https://picsum.photos/seed/av3/40/40",date:"2025-05-15",readTime:"8 分钟",tags:["交互","动效","UX"],content:'<h2>什么是微交互</h2><p>微交互是完成单一任务的细微动效——点赞按钮的弹跳、开关的滑动。</p><h2>设计原则</h2><p>微交互应该快速（&lt;300ms）、自然、有意义。</p><h2>CSS 实现技巧</h2><p>优先使用 CSS transitions 和 keyframes，利用 transform 和 opacity 确保 60fps。</p>'},{id:"typography-basics",columnId:"design-thinking",title:"Web 排版基础与进阶",excerpt:"字体选择、行高节奏、字号体系…排版是 Web 设计中最被低估却最影响阅读体验的元素。",cover:"https://picsum.photos/seed/ty/600/300",author:"苏晓棠",authorAvatar:"https://picsum.photos/seed/av3/40/40",date:"2025-05-10",readTime:"10 分钟",tags:["排版","字体","阅读体验"],content:'<h2>字号体系</h2><p>使用 1.25 或 1.333 的比例因子构建字号体系。</p><h2>行高与间距</h2><p>正文行高建议 1.6–1.8，标题可以更紧凑。</p><h2>中文排版要点</h2><p>标点挤压、中西文间距、首行缩进。</p>'},{id:"rag-practice",columnId:"ai-exploration",title:"RAG 系统构建实践",excerpt:"从文档分块到向量检索，从重排序到生成，完整构建一个生产级 RAG 系统。",cover:"https://picsum.photos/seed/rag/600/300",author:"赵明轩",authorAvatar:"https://picsum.photos/seed/av4/40/40",date:"2025-05-28",readTime:"18 分钟",tags:["RAG","向量检索","LLM"],content:'<h2>为什么需要 RAG</h2><p>RAG 通过外部知识库增强 LLM 的回答能力，让 AI 能够基于真实数据回答问题。</p><h2>文档分块策略</h2><p>递归字符分块是更好的默认选择，语义分块效果最好但成本最高。</p><h2>向量检索与重排序</h2><p>先通过向量相似度召回 Top-K 候选，再用 Cross-Encoder 重排序。</p>'},{id:"prompt-engineering",columnId:"ai-exploration",title:"Prompt Engineering 进阶",excerpt:"从基础提示到 Chain-of-Thought、Few-shot，再到结构化输出，系统提升提示词工程能力。",cover:"https://picsum.photos/seed/pe/600/300",author:"赵明轩",authorAvatar:"https://picsum.photos/seed/av4/40/40",date:"2025-05-18",readTime:"13 分钟",tags:["Prompt","LLM","工程化"],content:'<h2>Chain-of-Thought</h2><p>让模型"一步步思考"可以显著提升推理任务的准确率。</p><h2>Few-shot Learning</h2><p>提供 2-5 个示例比冗长的指令更有效。</p><h2>结构化输出</h2><p>使用 JSON Schema 或 Function Calling 约束模型输出。</p>'},{id:"ai-agent-framework",columnId:"ai-exploration",title:"AI Agent 框架对比",excerpt:"LangChain、LlamaIndex、CrewAI…主流 Agent 框架的架构对比与选型建议。",cover:"https://picsum.photos/seed/aaf/600/300",author:"赵明轩",authorAvatar:"https://picsum.photos/seed/av4/40/40",date:"2025-05-10",readTime:"11 分钟",tags:["Agent","框架","LLM"],content:'<h2>什么是 AI Agent</h2><p>AI Agent 是能够自主规划、使用工具、迭代执行任务的 AI 系统。</p><h2>框架对比</h2><p>LangChain 生态最全；LlamaIndex 擅长数据索引；CrewAI 专注多 Agent 协作。</p><h2>构建建议</h2><p>先不用框架，用原生代码理解 Agent 循环。</p>'},{id:"growth-framework",columnId:"product-growth",title:"AARRR 增长模型实战",excerpt:"用海盗指标模型拆解用户生命周期，找到增长杠杆点。",cover:"https://picsum.photos/seed/gf/600/300",author:"周雅琳",authorAvatar:"https://picsum.photos/seed/av5/40/40",date:"2025-05-25",readTime:"10 分钟",tags:["增长","AARRR","用户"],content:'<h2>获取（Acquisition）</h2><p>追踪每个渠道的 CAC 和转化率，把预算投向 ROI 最高的渠道。</p><h2>激活（Activation）</h2><p>找到你的"啊哈时刻"，缩短新用户到达它的路径。</p><h2>留存（Retention）</h2><p>留存是增长的根基。关注功能级留存，找到真正的留存驱动力。</p>'},{id:"data-driven-decision",columnId:"product-growth",title:"数据驱动决策方法论",excerpt:"如何建立指标体系、设计实验、避免数据陷阱，让数据真正指导产品决策。",cover:"https://picsum.photos/seed/ddd/600/300",author:"周雅琳",authorAvatar:"https://picsum.photos/seed/av5/40/40",date:"2025-05-18",readTime:"12 分钟",tags:["数据","决策","AB测试"],content:'<h2>指标分层</h2><p>北极星指标 → 一级指标 → 二级指标。</p><h2>AB 测试</h2><p>样本量不足时不要测试，没有假设时不要测试。</p><h2>常见数据陷阱</h2><p>幸存者偏差、辛普森悖论、相关性不等于因果性。</p>'},{id:"user-research-methods",columnId:"product-growth",title:"用户研究方法速查",excerpt:"定性与定量、问卷与访谈，选择正确的研究方法组合。",cover:"https://picsum.photos/seed/urm/600/300",author:"周雅琳",authorAvatar:"https://picsum.photos/seed/av5/40/40",date:"2025-05-10",readTime:"8 分钟",tags:["用户研究","定性","定量"],content:'<h2>选择方法</h2><p>探索问题用定性，验证假设用定量。</p><h2>用户访谈</h2><p>好的访谈关注行为而非态度，追问具体场景。</p>'},{id:"pm-communication",columnId:"product-growth",title:"产品经理的沟通艺术",excerpt:"跨部门协作、向上管理、需求评审，高效沟通是 PM 最核心的软技能。",cover:"https://picsum.photos/seed/pmc/600/300",author:"周雅琳",authorAvatar:"https://picsum.photos/seed/av5/40/40",date:"2025-05-03",readTime:"7 分钟",tags:["沟通","协作","软技能"],content:'<h2>向上管理</h2><p>带着方案汇报，给出 2-3 个选项让领导做选择题。</p><h2>跨部门协作</h2><p>理解对方的 KPI 和痛点，寻找共赢点。</p>'},{id:"threejs-shader-art",columnId:"creative-coding",title:"Three.js Shader 艺术入门",excerpt:"从顶点着色器到片段着色器，用数学与代码创造令人惊叹的视觉效果。",cover:"https://picsum.photos/seed/tsa/600/300",author:"何逸飞",authorAvatar:"https://picsum.photos/seed/av6/40/40",date:"2025-05-20",readTime:"20 分钟",tags:["Three.js","Shader","WebGL"],content:'<h2>Shader 基础</h2><p>Shader 是运行在 GPU 上的小程序。顶点着色器控制几何形状，片段着色器控制像素颜色。</p><h2>噪声函数</h2><p>Perlin 噪声、Simplex 噪声是创意编程的核心工具。</p><h2>实战：流体效果</h2><p>通过 UV 坐标的偏移和噪声叠加，可以模拟出流动的效果。</p>'},{id:"generative-art",columnId:"creative-coding",title:"生成艺术：算法之美",excerpt:"用随机与规则创造视觉作品，探索算法与美学的边界。",cover:"https://picsum.photos/seed/ga/600/300",author:"何逸飞",authorAvatar:"https://picsum.photos/seed/av6/40/40",date:"2025-05-12",readTime:"10 分钟",tags:["生成艺术","算法","Canvas"],content:'<h2>随机与约束</h2><p>好的生成艺术不是纯随机，而是在约束下的随机。</p><h2>分形与递归</h2><p>分形是自然界最常见的模式——树枝、河流、血管。</p>'},{id:"webgl-particles",columnId:"creative-coding",title:"WebGL 粒子系统实战",excerpt:"从基础粒子到力场模拟，用 WebGL 创建高性能粒子效果。",cover:"https://picsum.photos/seed/wgp/600/300",author:"何逸飞",authorAvatar:"https://picsum.photos/seed/av6/40/40",date:"2025-05-05",readTime:"15 分钟",tags:["WebGL","粒子系统","性能"],content:'<h2>GPU 粒子</h2><p>把计算移到 GPU 可以轻松处理百万级粒子。</p><h2>力场模拟</h2><p>引力、斥力、涡旋、噪声力场——组合多种力场可以创造复杂而自然的运动。</p>'},{id:"docker-best-practices",columnId:"devops-journey",title:"Docker 最佳实践",excerpt:"多阶段构建、安全基线、镜像瘦身，让你的 Dockerfile 从能用变成好用。",cover:"https://picsum.photos/seed/dbp/600/300",author:"张凯文",authorAvatar:"https://picsum.photos/seed/av7/40/40",date:"2025-05-18",readTime:"12 分钟",tags:["Docker","容器","最佳实践"],content:'<h2>多阶段构建</h2><p>一个 Dockerfile 多个 FROM，镜像体积可以从 GB 级降到 MB 级。</p><h2>安全基线</h2><p>不要以 root 运行应用、使用特定版本标签而非 latest。</p>'},{id:"cicd-pipeline",columnId:"devops-journey",title:"CI/CD 流水线设计",excerpt:"从代码提交到生产部署，设计高效可靠的持续交付流水线。",cover:"https://picsum.photos/seed/cicd/600/300",author:"张凯文",authorAvatar:"https://picsum.photos/seed/av7/40/40",date:"2025-05-10",readTime:"14 分钟",tags:["CI/CD","流水线","自动化"],content:'<h2>流水线阶段</h2><p>Lint → Unit Test → Build → Integration Test → Deploy。每个阶段应该快速失败。</p><h2>部署策略</h2><p>蓝绿部署零停机；金丝雀发布逐步放量；滚动更新是 K8s 的默认策略。</p>'},{id:"observability-guide",columnId:"devops-journey",title:"可观测性三支柱实践",excerpt:"Metrics、Logs、Traces 三位一体，构建完整的应用可观测性体系。",cover:"https://picsum.photos/seed/obs/600/300",author:"张凯文",authorAvatar:"https://picsum.photos/seed/av7/40/40",date:"2025-05-03",readTime:"11 分钟",tags:["可观测性","监控","链路追踪"],content:'<h2>Metrics</h2><p>RED 方法（Rate、Errors、Duration）是服务监控的黄金法则。</p><h2>Logs</h2><p>结构化日志是排查问题的钥匙。统一日志格式、关联 Trace ID。</p><h2>Traces</h2><p>分布式链路追踪让你看到请求在微服务间的完整旅程。OpenTelemetry 是当前的事实标准。</p>'}],resources:[{id:"r1",title:"React 19 新特性速查表",description:"涵盖 React 19 所有新 API 和变更的一页速查表",category:"前端",fileType:"PDF",fileSize:"2.4 MB",downloads:3842,cover:"https://picsum.photos/seed/rc1/400/200",updatedAt:"2025-06-01"},{id:"r2",title:"TypeScript 5.x 类型体操题集",description:"100 道渐进式 TypeScript 类型挑战",category:"前端",fileType:"MD",fileSize:"860 KB",downloads:2156,cover:"https://picsum.photos/seed/rc2/400/200",updatedAt:"2025-05-28"},{id:"r3",title:"设计系统 Figma 模板",description:"包含 Design Token、组件、页面模板的完整设计系统",category:"设计",fileType:"FIG",fileSize:"18.5 MB",downloads:5230,cover:"https://picsum.photos/seed/rc3/400/200",updatedAt:"2025-05-25"},{id:"r4",title:"RAG 架构图解手册",description:"可视化解析 RAG 系统的各层架构与数据流",category:"AI",fileType:"PDF",fileSize:"5.1 MB",downloads:1789,cover:"https://picsum.photos/seed/rc4/400/200",updatedAt:"2025-05-20"},{id:"r5",title:"Docker Compose 生产模板",description:"适用于 Node.js + PostgreSQL + Redis 的生产级 compose 配置",category:"DevOps",fileType:"YAML",fileSize:"12 KB",downloads:4102,cover:"https://picsum.photos/seed/rc5/400/200",updatedAt:"2025-05-18"},{id:"r6",title:"产品需求文档模板",description:"经过 50+ 产品验证的 PRD 模板",category:"产品",fileType:"DOCX",fileSize:"3.2 MB",downloads:6751,cover:"https://picsum.photos/seed/rc6/400/200",updatedAt:"2025-05-15"},{id:"r7",title:"CSS Grid 交互式教程",description:"通过 30 个交互示例掌握 CSS Grid 的所有属性",category:"前端",fileType:"HTML",fileSize:"1.8 MB",downloads:3210,cover:"https://picsum.photos/seed/rc7/400/200",updatedAt:"2025-05-10"},{id:"r8",title:"Prompt Engineering 备忘录",description:"常用 Prompt 模式、技巧和最佳实践的随身手册",category:"AI",fileType:"PDF",fileSize:"1.5 MB",downloads:8923,cover:"https://picsum.photos/seed/rc8/400/200",updatedAt:"2025-05-08"},{id:"r9",title:"Three.js 场景模板合集",description:"10 个开箱即用的 Three.js 场景模板",category:"创意编程",fileType:"ZIP",fileSize:"24.3 MB",downloads:1567,cover:"https://picsum.photos/seed/rc9/400/200",updatedAt:"2025-05-05"},{id:"r10",title:"K8s 故障排查手册",description:"Pod、Service、Ingress 常见故障的诊断流程",category:"DevOps",fileType:"PDF",fileSize:"4.7 MB",downloads:2987,cover:"https://picsum.photos/seed/rc10/400/200",updatedAt:"2025-05-02"},{id:"r11",title:"色彩搭配工具包",description:"含 50 组精选配色方案和 OKLCH 色阶生成器",category:"设计",fileType:"ZIP",fileSize:"6.8 MB",downloads:4521,cover:"https://picsum.photos/seed/rc11/400/200",updatedAt:"2025-04-28"},{id:"r12",title:"用户访谈问题库",description:"200+ 个经过验证的用户访谈问题，按场景分类",category:"产品",fileType:"PDF",fileSize:"2.1 MB",downloads:3456,cover:"https://picsum.photos/seed/rc12/400/200",updatedAt:"2025-04-25"}],resourceCategories:["全部","前端","设计","AI","DevOps","产品","创意编程"],columnTags:["全部","前端","React","CSS","TypeScript","设计","UX","AI","LLM","产品","增长","创意编程","Three.js","DevOps","Docker"],getArticlesByColumn:function(c){return this.articles.filter(function(a){return a.columnId===c})},getArticle:function(id){return this.articles.find(function(a){return a.id===id})},getColumn:function(id){return this.columns.find(function(c){return c.id===id})},getResourcesByCategory:function(cat){if(cat==="全部")return this.resources;return this.resources.filter(function(r){return r.category===cat})},getColumnsByTag:function(tag){if(tag==="全部")return this.columns;return this.columns.filter(function(c){return c.tags.some(function(t){return t===tag})})},search:function(q){var l=q.toLowerCase().trim();if(!l)return{articles:[],columns:[],resources:[]};return{articles:this.articles.filter(function(a){return a.title.toLowerCase().includes(l)||a.excerpt.toLowerCase().includes(l)||a.tags.some(function(t){return t.toLowerCase().includes(l)})}),columns:this.columns.filter(function(c){return c.name.toLowerCase().includes(l)||c.description.toLowerCase().includes(l)||c.tags.some(function(t){return t.toLowerCase().includes(l)})}),resources:this.resources.filter(function(r){return r.title.toLowerCase().includes(l)||r.description.toLowerCase().includes(l)||r.category.toLowerCase().includes(l)})}}};
+
+/* ===== 应用逻辑 ===== */
+;(function(){
+'use strict';
+var FAV_KEY='zhiyuan_favorites';
+function getFavs(){try{return JSON.parse(localStorage.getItem(FAV_KEY))||[]}catch(e){return[]}}
+function saveFavs(l){localStorage.setItem(FAV_KEY,JSON.stringify(l))}
+function isFav(id){return getFavs().indexOf(id)>-1}
+function toggleFav(id){var l=getFavs();var i=l.indexOf(id);if(i>-1){l.splice(i,1);showToast('已取消收藏','info')}else{l.push(id);showToast('已添加到收藏','success')}saveFavs(l);return l.indexOf(id)>-1}
+function showToast(msg,type){type=type||'info';var c=document.getElementById('toastContainer');var el=document.createElement('div');el.className='toast toast-'+type;el.textContent=msg;c.appendChild(el);setTimeout(function(){el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='all 250ms ease';setTimeout(function(){el.remove()},260)},2200)}
+function initTheme(){var s=localStorage.getItem('zhiyuan_theme');if(s==='dark')document.body.classList.add('dark');updateThemeLabel()}
+function toggleTheme(){document.body.classList.toggle('dark');var d=document.body.classList.contains('dark');localStorage.setItem('zhiyuan_theme',d?'dark':'light');updateThemeLabel();showToast(d?'已切换到深色模式':'已切换到浅色模式','info')}
+function updateThemeLabel(){var l=document.querySelector('.theme-label');if(l)l.textContent=document.body.classList.contains('dark')?'浅色模式':'深色模式'}
+function getRoute(){var h=window.location.hash.slice(1)||'home';var p=h.split('/');return{page:p[0],params:p.slice(1)}}
+function setBreadcrumb(items){var bc=document.getElementById('breadcrumb');bc.innerHTML=items.map(function(item,i){if(i===items.length-1)return'<span class="breadcrumb-item current">'+item.label+'</span>';return'<a href="'+item.href+'" class="breadcrumb-item">'+item.label+'</a><span class="breadcrumb-sep">/</span>'}).join('')}
+var icons={bookmark:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',bookmarked:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',share:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',download:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',clock:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',arrowRight:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',back:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',tag:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',eye:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',heart:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'};
+function tagCls(t){var l=t.toLowerCase();if(['前端','react','css','typescript','javascript'].indexOf(l)>-1)return'badge-teal';if(['ai','llm','机器学习','rag','prompt'].indexOf(l)>-1)return'badge-amber';if(['设计','ux','视觉','配色','排版'].indexOf(l)>-1)return'badge-amber';return'badge-ghost'}
+function fileCls(f){var t=f.toUpperCase();if(['PDF'].indexOf(t)>-1)return'badge-amber';if(['ZIP','YAML'].indexOf(t)>-1)return'badge-teal';return'badge-ghost'}
+var curColTag='全部',curResCat='全部';
+
+function renderHome(){
+  var a=document.getElementById('contentArea');
+  var feat=Data.articles.slice(0,3),hc=Data.columns.slice(0,4),hr=Data.resources.slice(0,4);
+  setBreadcrumb([{label:'首页',href:'#home'}]);
+  a.innerHTML='<section class="page-section"><div class="hero section-gap"><div class="hero-deco1"></div><div class="hero-deco2"></div><div class="hero-badge">'+icons.tag+' 编辑精选</div><h2>发现知识的温度</h2><p>知源是一个内容分享平台，汇集技术专栏、设计文章、产品洞察与创意灵感。在这里，每一篇内容都经过精心策展，等待你翻开下一页。</p><div class="hero-actions"><a href="#columns" class="btn btn-primary">浏览专栏 '+icons.arrowRight+'</a><a href="#resources" class="btn btn-outline">下载资源</a></div><div class="hero-stats"><div><div class="hero-stat-num">'+Data.columns.length+'</div><div class="hero-stat-label">专栏</div></div><div><div class="hero-stat-num">'+Data.articles.length+'</div><div class="hero-stat-label">文章</div></div><div><div class="hero-stat-num">'+Data.resources.length+'</div><div class="hero-stat-label">资源</div></div><div><div class="hero-stat-num">'+Data.columns.reduce(function(s,c){return s+c.articleCount},0)+'+</div><div class="hero-stat-label">篇内容</div></div></div></div>'+
+  '<div class="section-gap"><div class="section-header"><div><div class="section-title">'+icons.bookmark+' 精选文章</div><div class="section-desc">编辑精选的高质量内容</div></div><a href="#columns" class="section-more">查看全部 '+icons.arrowRight+'</a></div><div class="card-grid card-grid-3">'+feat.map(function(ar){var c=Data.getColumn(ar.columnId);return'<a href="#columns/'+ar.columnId+'/articles/'+ar.id+'" class="card"><div class="card-cover" style="height:160px"><img src="'+ar.cover+'" alt="" loading="lazy"><div class="card-cover-overlay"></div></div><div class="card-body"><div style="margin-bottom:6px"><span class="badge '+tagCls(c.tags[0])+'">'+c.name+'</span></div><div class="card-title">'+ar.title+'</div><div class="card-excerpt">'+ar.excerpt+'</div></div><div class="card-footer-row"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-sec)"><img src="'+ar.authorAvatar+'" style="width:20px;height:20px;border-radius:50%" alt="">'+ar.author+'</div><span style="font-size:11px;color:var(--text-sec)">'+icons.clock+' '+ar.readTime+'</span></div></a>'}).join('')+'</div></div>'+
+  '<div class="section-gap"><div class="section-header"><div><div class="section-title">'+icons.eye+' 热门专栏</div><div class="section-desc">最受读者欢迎的主题系列</div></div><a href="#columns" class="section-more">全部专栏 '+icons.arrowRight+'</a></div><div class="card-grid card-grid-2">'+hc.map(function(c){return'<a href="#columns/'+c.id+'" class="card card-h" style="min-height:120px"><div class="card-cover"><img src="'+c.cover+'" alt="" loading="lazy"><div class="card-cover-overlay"></div></div><div class="card-body"><div class="card-title">'+c.name+'</div><div class="card-excerpt">'+c.description+'</div><div class="tag-row">'+c.tags.slice(0,2).map(function(t){return'<span class="badge '+tagCls(t)+'">'+t+'</span>'}).join('')+'</div><div style="font-size:11px;color:var(--text-sec);margin-top:6px">'+c.articleCount+' 篇文章</div></div></a>'}).join('')+'</div></div>'+
+  '<div class="section-gap"><div class="section-header"><div><div class="section-title">'+icons.download+' 热门资源</div><div class="section-desc">下载量最高的精选资源</div></div><a href="#resources" class="section-more">全部资源 '+icons.arrowRight+'</a></div><div class="card-grid card-grid-4">'+hr.map(function(r){return'<div class="card resource-card"><div class="card-cover" style="height:110px"><img src="'+r.cover+'" alt="" loading="lazy"><div class="resource-file-badge"><span class="badge badge-white">'+r.fileType+'</span></div></div><div class="card-body"><div class="card-title" style="font-size:14px">'+r.title+'</div><div class="card-excerpt" style="font-size:12px">'+r.description+'</div></div><div class="card-footer-row"><span class="resource-stat">'+r.fileSize+'</span><span class="resource-dl">'+icons.download+' '+r.downloads.toLocaleString()+'</span></div></div>'}).join('')+'</div></div></section>';
+}
+
+function renderColumns(){
+  var a=document.getElementById('contentArea');setBreadcrumb([{label:'首页',href:'#home'},{label:'专栏文章'}]);
+  var tags=Data.columnTags,filtered=Data.getColumnsByTag(curColTag);
+  a.innerHTML='<section class="page-section"><div class="section-header" style="margin-bottom:16px"><div><div class="section-title">'+icons.bookmark+' 专栏文章</div><div class="section-desc">按主题深入，系列化学习</div></div></div><div class="filter-bar"><span class="filter-label">分类</span><div class="filter-tags" id="colTagFilter">'+tags.map(function(t){return'<button class="filter-tag'+(t===curColTag?' active':'')+'" data-tag="'+t+'">'+t+'</button>'}).join('')+'</div></div><div class="card-grid card-grid-2">'+filtered.map(function(c){var la=Data.getArticlesByColumn(c.id)[0];return'<a href="#columns/'+c.id+'" class="card"><div class="card-cover" style="height:180px"><img src="'+c.cover+'" alt="" loading="lazy"><div class="card-cover-overlay"></div><div style="position:absolute;bottom:12px;left:16px;right:16px"><div style="display:flex;gap:6px;margin-bottom:6px">'+c.tags.map(function(t){return'<span class="badge badge-outline-white">'+t+'</span>'}).join('')+'</div><h3 style="font-size:18px;font-weight:700;color:#fff">'+c.name+'</h3></div></div><div class="card-body"><div class="card-excerpt">'+c.description+'</div></div><div class="card-footer-row"><span style="font-size:12px;color:var(--text-sec)">'+c.articleCount+' 篇文章 · 更新于 '+c.updatedAt+'</span>'+(la?'<span style="font-size:12px;color:var(--amber)">最新: '+la.title.substring(0,12)+'…</span>':'')+'</div></a>'}).join('')+'</div></section>';
+  document.getElementById('colTagFilter').addEventListener('click',function(e){var b=e.target.closest('.filter-tag');if(!b)return;curColTag=b.dataset.tag;renderColumns()});
+}
+
+function renderColumnDetail(cid){
+  var a=document.getElementById('contentArea');var col=Data.getColumn(cid);if(!col){a.innerHTML='<div class="dashed-box">专栏不存在</div>';return}
+  var arts=Data.getArticlesByColumn(cid);setBreadcrumb([{label:'首页',href:'#home'},{label:'专栏',href:'#columns'},{label:col.name}]);
+  a.innerHTML='<section class="page-section"><a href="#columns" class="back-btn" style="margin-bottom:16px">'+icons.back+' 返回专栏列表</a><div class="column-banner section-gap"><img src="'+col.cover+'" alt="" loading="lazy"><div class="column-banner-overlay"><div style="display:flex;gap:6px;margin-bottom:8px">'+col.tags.map(function(t){return'<span class="badge badge-outline-white">'+t+'</span>'}).join('')+'</div><h2>'+col.name+'</h2><p>'+col.description+'</p></div></div><div class="section-header"><div><div class="section-title">全部文章</div><div class="section-desc">共 '+arts.length+' 篇</div></div></div><div style="display:flex;flex-direction:column;gap:12px">'+arts.map(function(ar,i){var fv=isFav(ar.id);return'<a href="#columns/'+cid+'/articles/'+ar.id+'" class="article-item"><div class="article-item-cover"><img src="'+ar.cover+'" alt="" loading="lazy"><div class="article-item-index">'+(i+1)+'</div></div><div class="article-item-body"><div class="article-item-title">'+ar.title+'</div><div class="article-item-excerpt">'+ar.excerpt+'</div><div class="article-item-meta"><span>'+ar.date+'</span><span>'+icons.clock+' '+ar.readTime+'</span>'+(fv?'<span style="color:var(--amber)">'+icons.heart+' 已收藏</span>':'')+'</div><div class="tag-row">'+ar.tags.map(function(t){return'<span class="badge '+tagCls(t)+'" style="font-size:10px;padding:2px 8px">'+t+'</span>'}).join('')+'</div></div></a>'}).join('')+'</div></section>';
+}
+
+function renderArticleDetail(cid,aid){
+  var a=document.getElementById('contentArea');var col=Data.getColumn(cid);var art=Data.getArticle(aid);if(!col||!art){a.innerHTML='<div class="dashed-box">文章不存在</div>';return}
+  var fv=isFav(art.id);setBreadcrumb([{label:'首页',href:'#home'},{label:'专栏',href:'#columns'},{label:col.name,href:'#columns/'+cid},{label:art.title}]);
+  var tocItems=[];var tmp=document.createElement('div');tmp.innerHTML=art.content;var hds=tmp.querySelectorAll('h2,h3');hds.forEach(function(h,i){var id='heading-'+i;h.id=id;tocItems.push({id:id,text:h.textContent,level:h.tagName})});
+  var cw=tmp.innerHTML;var related=Data.articles.filter(function(x){return x.columnId===cid&&x.id!==aid}).slice(0,2);
+  a.innerHTML='<section class="page-section"><a href="#columns/'+cid+'" class="back-btn" style="margin-bottom:16px">'+icons.back+' 返回专栏</a><div class="article-header"><div style="display:flex;gap:6px;margin-bottom:12px">'+art.tags.map(function(t){return'<span class="badge '+tagCls(t)+'">'+t+'</span>'}).join('')+'</div><h1>'+art.title+'</h1><div class="article-meta"><span class="article-meta-item"><img src="'+art.authorAvatar+'" style="width:22px;height:22px;border-radius:50%" alt="">'+art.author+'</span><span class="article-meta-item">'+art.date+'</span><span class="article-meta-item">'+icons.clock+' '+art.readTime+'</span></div></div><div class="article-actions" id="articleActions"><button class="action-btn'+(fv?' active':'')+'" id="favToggle">'+(fv?icons.bookmarked:icons.bookmark)+' '+(fv?'已收藏':'收藏')+'</button><button class="action-btn" id="shareBtn">'+icons.share+' 分享</button></div><div class="article-cover"><img src="'+art.cover+'" alt="" loading="lazy"></div><div class="article-detail-layout" style="display:flex;gap:28px;align-items:flex-start"><div class="article-content" style="flex:1;min-width:0">'+cw+'</div>'+(tocItems.length>0?'<div style="width:220px;flex-shrink:0" class="toc-wrapper"><div class="toc-card"><h4>目录</h4>'+tocItems.map(function(item){var pl=item.level==='H3'?'padding-left:24px':'';return'<a href="#'+item.id+'" class="toc-link" style="'+pl+'">'+item.text+'</a>'}).join('')+'</div></div>':'')+'</div>'+(related.length>0?'<div class="related-section"><hr class="article-divider"><div class="section-header"><div><div class="section-title">相关文章</div></div></div><div class="related-grid">'+related.map(function(r){return'<a href="#columns/'+cid+'/articles/'+r.id+'" class="card" style="cursor:pointer"><div class="card-cover" style="height:120px"><img src="'+r.cover+'" alt="" loading="lazy"></div><div class="card-body"><div class="card-title" style="font-size:14px">'+r.title+'</div></div></a>'}).join('')+'</div></div>':'')+'</section>';
+  document.getElementById('favToggle').addEventListener('click',function(){var nf=toggleFav(art.id);this.classList.toggle('active',nf);this.innerHTML=(nf?icons.bookmarked:icons.bookmark)+' '+(nf?'已收藏':'收藏')});
+  document.getElementById('shareBtn').addEventListener('click',function(){if(navigator.clipboard){navigator.clipboard.writeText(window.location.href).then(function(){showToast('链接已复制到剪贴板','success')})}else{showToast('链接: '+window.location.href,'info')}});
+}
+
+function renderResources(){
+  var a=document.getElementById('contentArea');setBreadcrumb([{label:'首页',href:'#home'},{label:'资源下载'}]);
+  var filtered=Data.getResourcesByCategory(curResCat);
+  a.innerHTML='<section class="page-section"><div class="section-header" style="margin-bottom:16px"><div><div class="section-title">'+icons.download+' 资源下载</div><div class="section-desc">精选学习资源，免费下载</div></div></div><div class="filter-bar"><span class="filter-label">分类</span><div class="filter-tags" id="resCatFilter">'+Data.resourceCategories.map(function(c){return'<button class="filter-tag'+(c===curResCat?' active':'')+'" data-cat="'+c+'">'+c+'</button>'}).join('')+'</div></div><div class="card-grid card-grid-3">'+filtered.map(function(r){return'<div class="card resource-card"><div class="card-cover" style="height:130px"><img src="'+r.cover+'" alt="" loading="lazy"><div class="resource-file-badge"><span class="badge badge-white">'+r.fileType+'</span></div></div><div class="card-body"><div style="margin-bottom:6px"><span class="badge '+fileCls(r.fileType)+'">'+r.category+'</span></div><div class="card-title" style="font-size:14px">'+r.title+'</div><div class="card-excerpt" style="font-size:12px">'+r.description+'</div></div><div class="card-footer-row" style="justify-content:space-between"><div style="display:flex;gap:12px;font-size:11px;color:var(--text-sec)"><span>'+r.fileSize+'</span><span>'+icons.download+' '+r.downloads.toLocaleString()+'</span></div><button class="btn btn-primary btn-sm dl-btn" data-id="'+r.id+'">'+icons.download+' 下载</button></div></div>'}).join('')+'</div></section>';
+  document.getElementById('resCatFilter').addEventListener('click',function(e){var b=e.target.closest('.filter-tag');if(!b)return;curResCat=b.dataset.cat;renderResources()});
+  document.querySelectorAll('.dl-btn').forEach(function(btn){btn.addEventListener('click',function(){var rid=this.dataset.id;var res=Data.resources.find(function(r){return r.id===rid});if(res){res.downloads++;showToast('开始下载: '+res.title,'success');this.textContent='已下载';this.classList.remove('btn-primary');this.classList.add('btn-ghost');this.disabled=true}})});
+}
+
+function renderFavorites(){
+  var a=document.getElementById('contentArea');setBreadcrumb([{label:'首页',href:'#home'},{label:'我的收藏'}]);
+  var fids=getFavs();var favArts=fids.map(function(id){return Data.getArticle(id)}).filter(Boolean);
+  if(favArts.length===0){a.innerHTML='<section class="page-section"><div class="fav-empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><h3>还没有收藏</h3><p>浏览文章时点击收藏按钮，文章会出现在这里</p><a href="#columns" class="btn btn-primary" style="margin-top:16px">去浏览专栏</a></div></section>';return}
+  a.innerHTML='<section class="page-section"><div class="section-header" style="margin-bottom:20px"><div><div class="section-title">'+icons.heart+' 我的收藏</div><div class="section-desc">共 '+favArts.length+' 篇文章</div></div></div><div style="display:flex;flex-direction:column;gap:12px">'+favArts.map(function(ar){var col=Data.getColumn(ar.columnId);return'<div style="display:flex;gap:16px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-lg);transition:all var(--transition)"><div style="width:100px;height:75px;border-radius:var(--radius);overflow:hidden;flex-shrink:0"><img src="'+ar.cover+'" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1;min-width:0"><a href="#columns/'+ar.columnId+'/articles/'+ar.id+'" style="font-size:15px;font-weight:600;display:block;margin-bottom:4px;transition:color var(--transition)">'+ar.title+'</a><div style="font-size:12px;color:var(--text-sec);margin-bottom:6px">'+(col?col.name+' · ':'')+ar.date+' · '+ar.readTime+'</div><div class="tag-row">'+ar.tags.map(function(t){return'<span class="badge '+tagCls(t)+'" style="font-size:10px;padding:2px 8px">'+t+'</span>'}).join('')+'</div></div><button class="btn btn-danger btn-sm remove-fav-btn" data-id="'+ar.id+'">移除</button></div>'}).join('')+'</div></section>';
+  document.querySelectorAll('.remove-fav-btn').forEach(function(btn){btn.addEventListener('click',function(){var aid=this.dataset.id;var l=getFavs().filter(function(id){return id!==aid});saveFavs(l);showToast('已移除收藏','info');renderFavorites()})});
+}
+
+function renderSearchResults(q,container){
+  var res=Data.search(q);var html='';
+  if(!q.trim()){container.innerHTML='';container.classList.remove('visible');return}
+  var total=res.articles.length+res.columns.length+res.resources.length;
+  if(total===0){html='<div class="search-empty">没有找到相关内容</div>'}else{
+    res.columns.forEach(function(c){html+='<a href="#columns/'+c.id+'" class="search-result-item" data-nav="true"><div class="search-result-icon column-icon">专栏</div><div><div class="search-result-title">'+c.name+'</div><div class="search-result-desc">'+c.tags.join(' / ')+'</div></div></a>'});
+    res.articles.forEach(function(ar){html+='<a href="#columns/'+ar.columnId+'/articles/'+ar.id+'" class="search-result-item" data-nav="true"><div class="search-result-icon article-icon">文</div><div><div class="search-result-title">'+ar.title+'</div><div class="search-result-desc">'+ar.excerpt.substring(0,40)+'…</div></div></a>'});
+    res.resources.forEach(function(r){html+='<a href="#resources" class="search-result-item" data-nav="true"><div class="search-result-icon resource-icon">资</div><div><div class="search-result-title">'+r.title+'</div><div class="search-result-desc">'+r.category+' · '+r.fileType+' · '+r.fileSize+'</div></div></a>'});
+  }
+  container.innerHTML=html;container.classList.add('visible');
+  container.querySelectorAll('[data-nav]').forEach(function(el){el.addEventListener('click',function(){container.classList.remove('visible');var inp=document.getElementById('searchInput');if(inp)inp.value=''})});
+}
+
+function updateReadingProgress(){
+  var bar=document.getElementById('readingProgress');var r=getRoute();
+  if(r.page!=='columns'||r.params.length<3){bar.style.width='0';return}
+  var st=window.scrollY;var dh=document.documentElement.scrollHeight-window.innerHeight;
+  bar.style.width=dh>0?Math.min(st/dh*100,100)+'%':'0';
+}
+
+function updateBackToTop(){var btn=document.getElementById('backToTop');if(window.scrollY>300)btn.classList.add('visible');else btn.classList.remove('visible')}
+
+function updateSidebarActive(page){document.querySelectorAll('.nav-link').forEach(function(l){l.classList.toggle('active',l.dataset.page===page)})}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarOverlay').classList.add('visible');document.body.style.overflow='hidden'}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('visible');document.body.style.overflow=''}
+
+function dispatch(){
+  var r=getRoute();var a=document.getElementById('contentArea');window.scrollTo(0,0);updateReadingProgress();updateSidebarActive(r.page);closeSidebar();
+  switch(r.page){case'home':renderHome();break;case'columns':if(r.params.length===0)renderColumns();else if(r.params.length===1)renderColumnDetail(r.params[0]);else if(r.params.length>=3&&r.params[1]==='articles')renderArticleDetail(r.params[0],r.params[2]);break;case'resources':renderResources();break;case'favorites':renderFavorites();break;default:a.innerHTML='<div class="dashed-box">页面不存在</div>'}
+}
+
+function init(){
+  initTheme();dispatch();
+  window.addEventListener('hashchange',dispatch);
+  document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+  window.addEventListener('scroll',function(){updateReadingProgress();updateBackToTop()});
+  document.getElementById('backToTop').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var si=document.getElementById('searchInput'),sd=document.getElementById('searchDropdown');
+  si.addEventListener('input',function(){renderSearchResults(this.value,sd)});
+  si.addEventListener('focus',function(){if(this.value.trim())renderSearchResults(this.value,sd)});
+  document.addEventListener('click',function(e){if(!e.target.closest('.search-box'))sd.classList.remove('visible')});
+  var msi=document.getElementById('mobileSearchInput'),msr=document.getElementById('mobileSearchResults');
+  document.getElementById('mobileSearchBtn').addEventListener('click',function(){document.getElementById('mobileSearchPanel').classList.add('visible');msi.focus()});
+  document.getElementById('mobileSearchClose').addEventListener('click',function(){document.getElementById('mobileSearchPanel').classList.remove('visible');msi.value='';msr.innerHTML=''});
+  msi.addEventListener('input',function(){var res=Data.search(this.value);var html='';if(!this.value.trim()){msr.innerHTML='';return}var total=res.articles.length+res.columns.length+res.resources.length;if(total===0){html='<div class="search-empty">没有找到相关内容</div>'}else{res.columns.forEach(function(c){html+='<a href="#columns/'+c.id+'" class="search-result-item" style="padding:14px 16px"><div class="search-result-icon column-icon">专栏</div><div><div class="search-result-title">'+c.name+'</div></div></a>'});res.articles.forEach(function(ar){html+='<a href="#columns/'+ar.columnId+'/articles/'+ar.id+'" class="search-result-item" style="padding:14px 16px"><div class="search-result-icon article-icon">文</div><div><div class="search-result-title">'+ar.title+'</div></div></a>'});res.resources.forEach(function(r){html+='<a href="#resources" class="search-result-item" style="padding:14px 16px"><div class="search-result-icon resource-icon">资</div><div><div class="search-result-title">'+r.title+'</div></div></a>'})}msr.innerHTML=html});
+  msr.addEventListener('click',function(){document.getElementById('mobileSearchPanel').classList.remove('visible')});
+  document.getElementById('mobileMenuBtn').addEventListener('click',openSidebar);
+  document.getElementById('sidebarOverlay').addEventListener('click',closeSidebar);
+  document.querySelectorAll('.nav-link[data-column]').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();window.location.hash='columns/'+this.dataset.column})});
+  document.getElementById('favBtn').addEventListener('click',function(){window.location.hash='favorites'});
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
+</html>
